@@ -53,7 +53,7 @@
     return { isLimited: true, locked: true, badge: "LIMITED", sub: `Mở 3 ngày dịp ${item.limitedEvent}` };
   }
 
-  // Cute, gentle minimalist eye SVG icon (clean rounded contour + sparkly pupil, NOT creepy)
+  // Cute, gentle minimalist eye SVG icon
   function renderCuteEyeSVG() {
     return `
       <svg viewBox="0 0 28 20" width="18" height="13" style="vertical-align:-2px;margin-right:4px;flex-shrink:0" aria-hidden="true">
@@ -67,7 +67,7 @@
       </svg>`;
   }
 
-  // Shared micro-helpers for delicate botanical frames
+  // Shared SVG drawing helpers
   function drawBlossom(cx, cy, r, c1, c2, center) {
     let p = "";
     for (let i = 0; i < 5; i++) {
@@ -96,8 +96,47 @@
     return `<g transform="translate(${cx},${cy})">${petals}<circle r="${r * 0.42}" fill="#451a03" stroke="#92400e" stroke-width="0.8"/></g>`;
   }
 
+  function drawMapleLeaf(cx, cy, s, rot, fill) {
+    return `
+      <g transform="translate(${cx},${cy}) rotate(${rot}) scale(${s})">
+        <path d="M0 -7 L2 -2.6 L6.8 -3.4 L3.4 0.4 L5.4 4.2 L1.4 3.2 L0 6.2 L-1.4 3.2 L-5.4 4.2 L-3.4 0.4 L-6.8 -3.4 L-2 -2.6 Z"
+              fill="${fill}" stroke="#fed7aa" stroke-width="0.45" stroke-linejoin="round"/>
+      </g>`;
+  }
+
+  // Faceted 3D sparkling polyhedral amber crystal charm
+  function drawFacetedAmber(cx, cy, s, glowId, sparkle = true) {
+    return `
+      <g transform="translate(${cx},${cy}) scale(${s})">
+        <circle cx="0" cy="2" r="19" fill="url(#${glowId})" opacity="0.72"/>
+        <!-- Delicate gold bail cap -->
+        <circle cx="0" cy="-14.2" r="1.7" fill="none" stroke="#fde68a" stroke-width="1"/>
+        <polygon points="-2.8,-11.5 2.8,-11.5 1.8,-13.2 -1.8,-13.2" fill="#fbbf24" stroke="#fffbeb" stroke-width="0.4"/>
+        <!-- 6-facet 3D elongated octahedral amber prism -->
+        <!-- Top-left bright specular facet -->
+        <polygon points="0,-11.5 -8.5,-1.5 -1.6,-3.4" fill="#fffbeb"/>
+        <!-- Top-right luminous honey facet -->
+        <polygon points="0,-11.5 -1.6,-3.4 8.5,-1.5" fill="#fde047"/>
+        <!-- Middle-left bright amber facet -->
+        <polygon points="-8.5,-1.5 -1.6,-3.4 -2.2,6.2" fill="#fbbf24"/>
+        <!-- Center glowing core facet -->
+        <polygon points="-1.6,-3.4 8.5,-1.5 2.6,6.6 -2.2,6.2" fill="#f59e0b"/>
+        <!-- Bottom-left deep warm amber facet -->
+        <polygon points="-8.5,-1.5 -2.2,6.2 0,15" fill="#ea580c"/>
+        <!-- Bottom-right shadowed copper facet -->
+        <polygon points="8.5,-1.5 2.6,6.6 0,15" fill="#c2410c"/>
+        <!-- Bottom center reflection facet -->
+        <polygon points="-2.2,6.2 2.6,6.6 0,15" fill="#fb923c"/>
+        <!-- Crisp crystal edge ridges -->
+        <path d="M0 -11.5 L-8.5 -1.5 L0 15 L8.5 -1.5 Z" fill="none" stroke="#fef3c7" stroke-width="0.7" stroke-linejoin="round"/>
+        <path d="M0 -11.5 L-1.6 -3.4 L-2.2 6.2 L0 15 M-8.5 -1.5 L-1.6 -3.4 L8.5 -1.5 M-2.2 6.2 L2.6 6.6 L8.5 -1.5"
+              fill="none" stroke="rgba(255,251,235,0.68)" stroke-width="0.45"/>
+        ${sparkle ? `<path d="M-6.2 -7.2 L-5.2 -4.2 L-2.2 -3.2 L-5.2 -2.2 L-6.2 0.8 L-7.2 -2.2 L-10.2 -3.2 L-7.2 -4.2 Z" fill="#ffffff" class="pt-pulse"/>` : ""}
+      </g>`;
+  }
+
   // =========================================================================
-  // 1. ETHEREAL DISCORD-GRADE SVG AVATAR FRAMES (SOFT GLOWS & CLEAN SILHOUETTES)
+  // 1. ETHEREAL DISCORD-GRADE SVG AVATAR FRAMES (ALL VIEWBOX -12..112 = ZERO CLIPPING!)
   // =========================================================================
   const FRAMES = {
     default: {
@@ -106,8 +145,8 @@
       giftPrice: "—",
       ringBg: "rgba(148,163,184,0.20)",
       svg: () => `
-        <circle cx="50" cy="50" r="39.5" fill="none" stroke="rgba(148,163,184,0.42)" stroke-width="2"/>
-        <circle cx="50" cy="50" r="43" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="0.9"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="rgba(148,163,184,0.42)" stroke-width="2"/>
+        <circle cx="50" cy="50" r="42.5" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="0.9"/>
       `
     },
     sprout: {
@@ -117,17 +156,17 @@
       ringBg: "rgba(74,222,128,0.16)",
       svg: (id) => `
         <defs>
-          <filter id="${id}_b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="${id}_b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.8" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           <linearGradient id="${id}_g" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#bbf7d0"/><stop offset="50%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/>
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="39.8" fill="none" stroke="url(#${id}_g)" stroke-width="2.8" filter="url(#${id}_b)"/>
-        <circle cx="50" cy="50" r="43.5" fill="none" stroke="#dcfce7" stroke-width="0.9" stroke-dasharray="5 6" opacity="0.6" class="pt-spin-slow"/>
-        <path d="M50 10.5 C43 3 34 5.5 35.5 11.5 C38 16.5 45.5 14 50 10.5 Z" fill="#4ade80" stroke="#dcfce7" stroke-width="0.7"/>
-        <path d="M50 10.5 C57 3 66 5.5 64.5 11.5 C62 16.5 54.5 14 50 10.5 Z" fill="#86efac" stroke="#dcfce7" stroke-width="0.7"/>
-        <circle cx="22" cy="24" r="2.2" fill="#e0f2fe" class="pt-pulse"/>
-        <circle cx="78" cy="76" r="2" fill="#bbf7d0" class="pt-pulse"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_g)" stroke-width="2.8" filter="url(#${id}_b)"/>
+        <circle cx="50" cy="50" r="43" fill="none" stroke="#dcfce7" stroke-width="0.9" stroke-dasharray="5 6" opacity="0.6" class="pt-spin-slow"/>
+        <path d="M50 11 C43 3.5 34 6 35.5 12 C38 17 45.5 14.5 50 11 Z" fill="#4ade80" stroke="#dcfce7" stroke-width="0.7"/>
+        <path d="M50 11 C57 3.5 66 6 64.5 12 C62 17 54.5 14.5 50 11 Z" fill="#86efac" stroke="#dcfce7" stroke-width="0.7"/>
+        <circle cx="22.4" cy="22.4" r="2.2" fill="#e0f2fe" class="pt-pulse"/>
+        <circle cx="77.6" cy="77.6" r="2" fill="#bbf7d0" class="pt-pulse"/>
       `
     },
     berry_bunny: {
@@ -144,17 +183,15 @@
             <stop offset="0%" stop-color="#fda4af"/><stop offset="52%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#9f1239"/>
           </radialGradient>
         </defs>
-        <circle cx="50" cy="50" r="40" fill="none" stroke="#14532d" stroke-width="4.4"/>
-        <circle cx="50" cy="50" r="40" fill="none" stroke="url(#${id}_vn)" stroke-width="2.6"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="#14532d" stroke-width="4.2"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_vn)" stroke-width="2.6"/>
         <path d="M16 34 C9 30 9 22 17 24 C20 26 20 31 16 34 Z" fill="#4ade80" stroke="#15803d" stroke-width="0.6"/>
         <path d="M84 44 C92 41 92 50 84 52 C80 50 80 46 84 44 Z" fill="#22c55e" stroke="#14532d" stroke-width="0.6"/>
-        <path d="M62 88 C66 95 74 93 73 86 C70 83 65 84 62 88 Z" fill="#4ade80" stroke="#14532d" stroke-width="0.6"/>
-        <!-- Strawberries tucked neatly on top-left & top-right -->
-        ${drawStrawberry(23, 21, 0.9, -24, `${id}_st`)}
-        ${drawStrawberry(77, 21, 0.92, 24, `${id}_st`)}
-        ${drawBlossom(34, 14, 5.8, "#ffffff", "#fff1f2", "#fde047")}
-        ${drawBlossom(84, 31, 5.6, "#ffffff", "#fff1f2", "#fbbf24")}
-        <!-- Tiny chibi pink-white bunny sitting neatly at bottom-left like Discord ref -->
+        <path d="M62 87 C66 94 74 92 73 85 C70 82 65 83 62 87 Z" fill="#4ade80" stroke="#14532d" stroke-width="0.6"/>
+        ${drawStrawberry(23, 22, 0.88, -24, `${id}_st`)}
+        ${drawStrawberry(77, 22, 0.9, 24, `${id}_st`)}
+        ${drawBlossom(34, 14, 5.6, "#ffffff", "#fff1f2", "#fde047")}
+        ${drawBlossom(84, 31, 5.4, "#ffffff", "#fff1f2", "#fbbf24")}
         <g transform="translate(22,76)">
           <ellipse cx="-4" cy="-9" rx="2.7" ry="6.8" transform="rotate(-12 -4 -9)" fill="#fff5f5" stroke="#fecdd3" stroke-width="0.75"/>
           <ellipse cx="-4" cy="-8.6" rx="1.2" ry="4.2" transform="rotate(-12 -4 -8.6)" fill="#fda4af"/>
@@ -173,82 +210,96 @@
       label: "Hoa Linh Lan Băng",
       dewPrice: "320 💧",
       giftPrice: "79.000₫ / $3.99",
-      ringBg: "rgba(147,197,253,0.18)",
+      ringBg: "rgba(147,197,253,0.16)",
       svg: (id) => `
         <defs>
-          <filter id="${id}_gl" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          <filter id="${id}_soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.4"/></filter>
+          <filter id="${id}_gl" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="1.9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
           <linearGradient id="${id}_arc" x1="0" y1="1" x2="1" y2="0">
-            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.95"/>
-            <stop offset="55%" stop-color="#e0f2fe" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="#f5d0fe" stop-opacity="0.85"/>
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="52%" stop-color="#e0f2fe"/>
+            <stop offset="100%" stop-color="#f5d0fe"/>
           </linearGradient>
         </defs>
-        <!-- Ethereal glowing crescent stem curving up left side & arching over top -->
-        <path d="M46 90 C17 87 8 62 11 40 C15 16 38 7 62 12 C74 15 82 22 86 29" fill="none" stroke="url(#${id}_arc)" stroke-width="3.2" stroke-linecap="round" filter="url(#${id}_gl)"/>
-        <path d="M42 88 C22 83 14 66 15 48" fill="none" stroke="#bae6fd" stroke-width="5.2" stroke-linecap="round" opacity="0.32" filter="url(#${id}_gl)"/>
-        <!-- Delicate drooping lily-of-the-valley bell blossoms -->
+        <!-- Subtle gossamer full circle for perfect concentric roundness (r=39 centered at 50,50) -->
+        <circle cx="50" cy="50" r="39" fill="none" stroke="rgba(186,230,253,0.22)" stroke-width="1.2"/>
+        <!-- Soft glowing mist along exact circular arc from 6 o'clock (50,89) clockwise to 2 o'clock (83.77,30.5) -->
+        <path d="M 50 89 A 39 39 0 1 1 83.77 30.5" fill="none" stroke="url(#${id}_arc)" stroke-width="6.5" stroke-linecap="round" opacity="0.38" filter="url(#${id}_soft)"/>
+        <!-- Crisp mathematically circular stem arc -->
+        <path d="M 50 89 A 39 39 0 1 1 83.77 30.5" fill="none" stroke="url(#${id}_arc)" stroke-width="2.6" stroke-linecap="round" filter="url(#${id}_gl)"/>
+        <!-- Curved translucent ice-blue leaf embracing bottom-left arc -->
+        <path d="M 48 89 A 39 39 0 0 1 15 67.5 C 18 78 32 87.5 48 89 Z" fill="#93c5fd" opacity="0.42" filter="url(#${id}_gl)"/>
+        <!-- 6 delicate lily-of-the-valley bell blossoms placed at exact polar angles along r=39 -->
         <g filter="url(#${id}_gl)">
-          <path d="M27 17 C24 22 25 26 29 27 C33 26 34 22 31 17 Z" fill="#f0f9ff" stroke="#93c5fd" stroke-width="0.7"/>
-          <path d="M43 10 C40 15 41 19 45 20 C49 19 50 15 47 10 Z" fill="#ffffff" stroke="#a5b4fc" stroke-width="0.7"/>
-          <path d="M60 11 C57 16 58 20 62 21 C66 20 67 16 64 11 Z" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="0.7"/>
-          <path d="M74 17 C72 22 73 25 76 26 C80 25 81 21 78 17 Z" fill="#fce7f3" stroke="#f9a8d4" stroke-width="0.7"/>
-          <path d="M13 38 C17 38 20 41 19 45 C16 47 12 46 11 42 Z" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="0.6"/>
-          <path d="M15 58 C19 58 22 61 21 65 C18 67 14 66 13 62 Z" fill="#ffffff" stroke="#93c5fd" stroke-width="0.6"/>
+          <!-- 150°: (16.2, 69.5) -->
+          <g transform="translate(16.2,69.5) rotate(-52)">
+            <path d="M-3.4 -3.2 C-4.2 1.2 -2.6 4.2 0 4.6 C2.6 4.2 4.2 1.2 3.4 -3.2 C1.4 -4.4 -1.4 -4.4 -3.4 -3.2 Z" fill="#e0f2fe" stroke="#93c5fd" stroke-width="0.6"/>
+          </g>
+          <!-- 182°: (11.0, 48.6) -->
+          <g transform="translate(11.0,48.6) rotate(-78)">
+            <path d="M-3.6 -3.4 C-4.4 1.2 -2.8 4.4 0 4.8 C2.8 4.4 4.4 1.2 3.6 -3.4 C1.5 -4.6 -1.5 -4.6 -3.6 -3.4 Z" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="0.6"/>
+          </g>
+          <!-- 218°: (19.3, 26.0) -->
+          <g transform="translate(19.3,26.0) rotate(-32)">
+            <path d="M-3.8 -3.5 C-4.6 1.4 -2.8 4.6 0 5.0 C2.8 4.6 4.6 1.4 3.8 -3.5 C1.6 -4.8 -1.6 -4.8 -3.8 -3.5 Z" fill="#ffffff" stroke="#93c5fd" stroke-width="0.65"/>
+          </g>
+          <!-- 256°: (40.6, 12.2) -->
+          <g transform="translate(40.6,12.2) rotate(-8)">
+            <path d="M-4.0 -3.6 C-4.8 1.4 -3.0 4.8 0 5.2 C3.0 4.8 4.8 1.4 4.0 -3.6 C1.6 -4.8 -1.6 -4.8 -4.0 -3.6 Z" fill="#ffffff" stroke="#a5b4fc" stroke-width="0.65"/>
+          </g>
+          <!-- 292°: (64.6, 13.8) -->
+          <g transform="translate(64.6,13.8) rotate(18)">
+            <path d="M-3.8 -3.5 C-4.6 1.4 -2.8 4.6 0 5.0 C2.8 4.6 4.6 1.4 3.8 -3.5 C1.6 -4.8 -1.6 -4.8 -3.8 -3.5 Z" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="0.65"/>
+          </g>
+          <!-- 326°: (82.3, 28.2) -->
+          <g transform="translate(82.3,28.2) rotate(44)">
+            <path d="M-3.4 -3.2 C-4.2 1.2 -2.6 4.2 0 4.6 C2.6 4.2 4.2 1.2 3.4 -3.2 C1.4 -4.4 -1.4 -4.4 -3.4 -3.2 Z" fill="#fce7f3" stroke="#f9a8d4" stroke-width="0.6"/>
+          </g>
         </g>
-        <path d="M84 26 L85.5 29 L88.5 30 L85.5 31 L84 34 L82.5 31 L79.5 30 L82.5 29 Z" fill="#fff" class="pt-pulse"/>
-        <circle cx="24" cy="76" r="1.8" fill="#e0f2fe" class="pt-pulse"/>
-        <circle cx="52" cy="8" r="1.4" fill="#fbcfe8" class="pt-pulse"/>
+        <path d="M84.5 27 L86 30.2 L89.2 31.5 L86 32.8 L84.5 36 L83 32.8 L79.8 31.5 L83 30.2 Z" fill="#ffffff" class="pt-pulse"/>
+        <circle cx="29" cy="83" r="1.6" fill="#e0f2fe" class="pt-pulse"/>
+        <circle cx="53" cy="9.5" r="1.4" fill="#fbcfe8" class="pt-pulse"/>
       `
     },
     violet_aura: {
       label: "Cực Quang Mờ Ảo",
       dewPrice: "360 💧",
       giftPrice: "89.000₫ / $4.49",
-      ringBg: "rgba(168,85,247,0.18)",
+      ringBg: "rgba(168,85,247,0.16)",
       svg: (id) => `
         <defs>
-          <filter id="${id}_soft" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="4.8"/>
+          <filter id="${id}_soft" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="5.2"/>
           </filter>
-          <filter id="${id}_crisp" x="-40%" y="-40%" width="180%" height="180%">
+          <filter id="${id}_crisp" x="-50%" y="-50%" width="200%" height="200%">
             <feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
-          <linearGradient id="${id}_ribL" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#f472b6" stop-opacity="0"/>
-            <stop offset="30%" stop-color="#c084fc" stop-opacity="0.72"/>
-            <stop offset="68%" stop-color="#a855f7" stop-opacity="0.88"/>
-            <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0"/>
+          <linearGradient id="${id}_h1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.9"/>
+            <stop offset="48%" stop-color="#c084fc" stop-opacity="0.95"/>
+            <stop offset="100%" stop-color="#f472b6" stop-opacity="0.88"/>
           </linearGradient>
-          <linearGradient id="${id}_ribR" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
-            <stop offset="35%" stop-color="#a855f7" stop-opacity="0.78"/>
-            <stop offset="72%" stop-color="#f0abfc" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-          </linearGradient>
-          <linearGradient id="${id}_halo" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.85"/>
-            <stop offset="50%" stop-color="#c084fc" stop-opacity="0.9"/>
-            <stop offset="100%" stop-color="#f472b6" stop-opacity="0.75"/>
+          <linearGradient id="${id}_h2" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.92"/>
+            <stop offset="50%" stop-color="#a855f7" stop-opacity="0.88"/>
+            <stop offset="100%" stop-color="#f9a8d4" stop-opacity="0.9"/>
           </linearGradient>
         </defs>
-        <!-- Wide feathered atmospheric aurora veil (mờ ảo) -->
-        <circle cx="50" cy="50" r="41" fill="none" stroke="url(#${id}_halo)" stroke-width="7.5" opacity="0.45" filter="url(#${id}_soft)"/>
-        <path d="M13 84 C6 60 7 32 19 14 C25 28 22 58 20 84 Z" fill="url(#${id}_ribL)" opacity="0.65" filter="url(#${id}_soft)"/>
-        <path d="M87 84 C94 60 93 30 80 13 C74 28 78 58 80 84 Z" fill="url(#${id}_ribR)" opacity="0.65" filter="url(#${id}_soft)"/>
-        <path d="M24 14 C40 4 60 4 76 14" fill="none" stroke="#e9d5ff" stroke-width="5" stroke-linecap="round" opacity="0.55" filter="url(#${id}_soft)"/>
-        <!-- Delicate inner luminous silk filaments -->
-        <circle cx="50" cy="50" r="39.8" fill="none" stroke="url(#${id}_halo)" stroke-width="1.6" opacity="0.88" filter="url(#${id}_crisp)"/>
-        <path d="M14 70 C10 50 12 30 22 18" fill="none" stroke="#f5d0fe" stroke-width="1.2" stroke-linecap="round" opacity="0.75" filter="url(#${id}_crisp)"/>
-        <path d="M86 70 C90 48 88 28 77 17" fill="none" stroke="#bae6fd" stroke-width="1.2" stroke-linecap="round" opacity="0.75" filter="url(#${id}_crisp)"/>
-        <!-- Fine shimmering starlight dust -->
-        <path d="M19 25 L20.4 28.4 L23.8 29.8 L20.4 31.2 L19 34.6 L17.6 31.2 L14.2 29.8 L17.6 28.4 Z" fill="#ffffff" class="pt-pulse"/>
-        <path d="M82 62 L83.3 65 L86.3 66.3 L83.3 67.6 L82 70.6 L80.7 67.6 L77.7 66.3 L80.7 65 Z" fill="#fef08a" class="pt-pulse"/>
-        <circle cx="76" cy="20" r="1.4" fill="#e0f2fe" class="pt-pulse"/>
-        <circle cx="24" cy="74" r="1.3" fill="#f5d0fe" class="pt-pulse"/>
+        <!-- 100% mathematically concentric blurred aurora halos (ZERO boxy side lines, ZERO clipping!) -->
+        <circle cx="50" cy="50" r="40.5" fill="none" stroke="url(#${id}_h1)" stroke-width="9" opacity="0.46" filter="url(#${id}_soft)"/>
+        <path d="M 21.7 78.3 A 40 40 0 0 1 21.7 21.7" fill="none" stroke="#c084fc" stroke-width="6.5" stroke-linecap="round" opacity="0.58" filter="url(#${id}_soft)"/>
+        <path d="M 78.3 21.7 A 40 40 0 0 1 78.3 78.3" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" opacity="0.48" filter="url(#${id}_soft)"/>
+        <!-- Perfectly circular silk inner halo & rotating shimmer arc -->
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_h1)" stroke-width="1.9" filter="url(#${id}_crisp)"/>
+        <circle cx="50" cy="50" r="41.8" fill="none" stroke="url(#${id}_h2)" stroke-width="1.2" stroke-dasharray="32 22 16 24" opacity="0.82" class="pt-spin-slow"/>
+        <!-- Sparkling starlight motes sitting cleanly along the exact circular perimeter -->
+        <path d="M20.5 26 L21.8 29.2 L25 30.5 L21.8 31.8 L20.5 35 L19.2 31.8 L16 30.5 L19.2 29.2 Z" fill="#ffffff" class="pt-pulse"/>
+        <path d="M80 65 L81.3 68 L84.3 69.3 L81.3 70.6 L80 73.6 L78.7 70.6 L75.7 69.3 L78.7 68 Z" fill="#fef08a" class="pt-pulse"/>
+        <circle cx="77" cy="21" r="1.5" fill="#e0f2fe" class="pt-pulse"/>
+        <circle cx="24" cy="77" r="1.4" fill="#f5d0fe" class="pt-pulse"/>
         <circle cx="50" cy="8.5" r="1.2" fill="#ffffff" class="pt-pulse"/>
-        <circle cx="88" cy="44" r="1" fill="#c4b5fd" class="pt-pulse"/>
       `
     },
     nebula_mist: {
@@ -258,9 +309,7 @@
       ringBg: "rgba(236,72,153,0.16)",
       svg: (id) => `
         <defs>
-          <filter id="${id}_blur" x="-60%" y="-60%" width="220%" height="220%">
-            <feGaussianBlur stdDeviation="4.2"/>
-          </filter>
+          <filter id="${id}_blur" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="4.2"/></filter>
           <radialGradient id="${id}_p1" cx="40%" cy="40%" r="60%">
             <stop offset="0%" stop-color="#fdf2f8" stop-opacity="0.95"/>
             <stop offset="48%" stop-color="#f472b6" stop-opacity="0.75"/>
@@ -277,14 +326,13 @@
             <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.65"/>
           </linearGradient>
         </defs>
-        <!-- Soft gossamer ring + feathered pink-violet nebula clouds (ZERO hard outlines!) -->
-        <circle cx="50" cy="50" r="40.5" fill="none" stroke="url(#${id}_ring)" stroke-width="4.5" opacity="0.45" filter="url(#${id}_blur)"/>
-        <circle cx="50" cy="50" r="39.8" fill="none" stroke="url(#${id}_ring)" stroke-width="1.6" opacity="0.85"/>
+        <circle cx="50" cy="50" r="39.8" fill="none" stroke="url(#${id}_ring)" stroke-width="4.5" opacity="0.45" filter="url(#${id}_blur)"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_ring)" stroke-width="1.6" opacity="0.85"/>
         <g filter="url(#${id}_blur)">
-          <circle cx="24" cy="76" r="14" fill="url(#${id}_p1)"/>
-          <circle cx="36" cy="83" r="11" fill="url(#${id}_p1)"/>
-          <circle cx="17" cy="65" r="10" fill="url(#${id}_p2)"/>
-          <circle cx="78" cy="24" r="11" fill="url(#${id}_p2)" opacity="0.75"/>
+          <circle cx="24" cy="76" r="13.5" fill="url(#${id}_p1)"/>
+          <circle cx="36" cy="83" r="10.5" fill="url(#${id}_p1)"/>
+          <circle cx="17" cy="65" r="9.5" fill="url(#${id}_p2)"/>
+          <circle cx="78" cy="24" r="10.5" fill="url(#${id}_p2)" opacity="0.75"/>
         </g>
         <path d="M77 73 L78.6 76.8 L82.4 78.4 L78.6 80 L77 83.8 L75.4 80 L71.6 78.4 L75.4 76.8 Z" fill="#fff" class="pt-pulse"/>
         <circle cx="28" cy="16" r="1.4" fill="#fce7f3" class="pt-pulse"/>
@@ -298,7 +346,7 @@
       ringBg: "rgba(148,163,184,0.18)",
       svg: (id) => `
         <defs>
-          <filter id="${id}_mist" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.4"/></filter>
+          <filter id="${id}_mist" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.4"/></filter>
           <filter id="${id}_gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           <radialGradient id="${id}_cl" cx="40%" cy="30%" r="65%">
             <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.9"/>
@@ -306,8 +354,8 @@
             <stop offset="100%" stop-color="#1e293b" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="3.2" opacity="0.32" filter="url(#${id}_mist)"/>
-        <circle cx="50" cy="50" r="39.8" fill="none" stroke="rgba(226,232,240,0.82)" stroke-width="1.6"/>
+        <circle cx="50" cy="50" r="39.5" fill="none" stroke="#e2e8f0" stroke-width="3.2" opacity="0.32" filter="url(#${id}_mist)"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="rgba(226,232,240,0.82)" stroke-width="1.6"/>
         <g filter="url(#${id}_mist)">
           <circle cx="24" cy="77" r="12" fill="url(#${id}_cl)"/>
           <circle cx="38" cy="84" r="10.5" fill="url(#${id}_cl)"/>
@@ -334,8 +382,8 @@
             <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.95"/>
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="40" fill="none" stroke="url(#${id}_ir)" stroke-width="3.2" filter="url(#${id}_gl)"/>
-        <path d="M22 28 A34 34 0 0 1 56 14" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.72" filter="url(#${id}_gl)"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_ir)" stroke-width="3.2" filter="url(#${id}_gl)"/>
+        <path d="M22.5 27.5 A35.5 35.5 0 0 1 56 15" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.72" filter="url(#${id}_gl)"/>
         <path d="M74 74 A34 34 0 0 1 54 85" fill="none" stroke="#a5f3fc" stroke-width="1.8" stroke-linecap="round" opacity="0.62"/>
         <path d="M22 76 L24 81 L29 83 L24 85 L22 90 L20 85 L15 83 L20 81 Z" fill="#fef08a" filter="url(#${id}_gl)" class="pt-pulse"/>
         <circle cx="80" cy="24" r="2.2" fill="#e0f2fe" opacity="0.85" class="pt-pulse"/>
@@ -352,15 +400,15 @@
             <stop offset="0%" stop-color="#4ade80"/><stop offset="50%" stop-color="#16a34a"/><stop offset="100%" stop-color="#14532d"/>
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="40" fill="none" stroke="url(#${id}_sf)" stroke-width="3.2"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_sf)" stroke-width="3.2"/>
         <path d="M35 12 C28 4 20 7 23 14 C26 18 32 16 35 12 Z" fill="#22c55e"/>
         <path d="M84 48 C93 45 94 55 85 57 C81 55 80 51 84 48 Z" fill="#16a34a"/>
-        ${drawSunflower(68, 15, 10.5, 12)}
-        ${drawSunflower(84, 29, 11.2, 25)}
-        ${drawSunflower(18, 26, 8.8, 5)}
-        ${drawSunflower(13, 56, 10.5, 18)}
-        ${drawSunflower(25, 79, 11.2, 8)}
-        ${drawSunflower(43, 88, 8.4, 22)}
+        ${drawSunflower(68, 16, 10.2, 12)}
+        ${drawSunflower(83, 30, 10.8, 25)}
+        ${drawSunflower(19, 26, 8.6, 5)}
+        ${drawSunflower(13, 56, 10.2, 18)}
+        ${drawSunflower(25, 79, 10.8, 8)}
+        ${drawSunflower(43, 88, 8.2, 22)}
       `
     },
     pastel_stars: {
@@ -375,8 +423,8 @@
             <stop offset="0%" stop-color="#f9a8d4"/><stop offset="50%" stop-color="#fef08a"/><stop offset="100%" stop-color="#c4b5fd"/>
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="39.6" fill="none" stroke="url(#${id}_ps)" stroke-width="2" opacity="0.72"/>
-        <path d="M18 22 A7.5 7.5 0 1 0 27.5 30.5 A5.8 5.8 0 1 1 18 22 Z" fill="#f9a8d4" stroke="#fff" stroke-width="0.8" filter="url(#${id}_gl)"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_ps)" stroke-width="2" opacity="0.72"/>
+        <path d="M18.5 22.5 A7.4 7.4 0 1 0 28 31 A5.7 5.7 0 1 1 18.5 22.5 Z" fill="#f9a8d4" stroke="#fff" stroke-width="0.8" filter="url(#${id}_gl)"/>
         <polygon points="35,11 36.8,14.6 40.8,15 37.6,17.6 38.6,21.5 35,19.4 31.4,21.5 32.4,17.6 29.2,15 33.2,14.6" fill="#bae6fd" stroke="#fff" stroke-width="0.7" filter="url(#${id}_gl)"/>
         <polygon points="50,5 52.2,9.8 57.5,10.3 53.5,13.8 54.7,19 50,16.4 45.3,19 46.5,13.8 42.5,10.3 47.8,9.8" fill="#fef08a" stroke="#fff" stroke-width="0.8" filter="url(#${id}_gl)"/>
         <polygon points="67,10 68.6,13.4 72.4,13.8 69.5,16.2 70.3,19.8 67,17.8 63.7,19.8 64.5,16.2 61.6,13.8 65.4,13.4" fill="#f9a8d4" stroke="#fff" stroke-width="0.7" filter="url(#${id}_gl)"/>
@@ -393,38 +441,44 @@
       ringBg: "rgba(244,114,182,0.18)",
       svg: (id) => `
         <defs>
-          <filter id="${id}_gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="${id}_gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           <linearGradient id="${id}_sk" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#fce7f3"/><stop offset="50%" stop-color="#f472b6"/><stop offset="100%" stop-color="#be185d"/>
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="39.8" fill="none" stroke="url(#${id}_sk)" stroke-width="2.6" filter="url(#${id}_gl)"/>
-        ${drawBlossom(21, 21, 9.6, "#fbcfe8", "#f9a8d4", "#fde047")}
-        ${drawBlossom(80, 26, 8.2, "#f9a8d4", "#fbcfe8", "#fef08a")}
-        ${drawBlossom(76, 78, 9.8, "#fbcfe8", "#f472b6", "#fde047")}
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_sk)" stroke-width="2.6" filter="url(#${id}_gl)"/>
+        ${drawBlossom(21, 22, 9.5, "#fbcfe8", "#f9a8d4", "#fde047")}
+        ${drawBlossom(79, 26, 8.2, "#f9a8d4", "#fbcfe8", "#fef08a")}
+        ${drawBlossom(76, 78, 9.6, "#fbcfe8", "#f472b6", "#fde047")}
         ${drawBlossom(24, 79, 7.6, "#fce7f3", "#f9a8d4", "#fbbf24")}
       `
     },
     autumn_robin: {
-      label: "Cành Thu Chim Cổ Đỏ",
+      label: "Rừng Phong Đỏ",
       dewPrice: "360 💧",
       giftPrice: "89.000₫ / $4.49",
       limitedEvent: "Trung Thu & Vũ Hội Thu",
       eventKey: "autumn_festival",
-      ringBg: "rgba(249,115,22,0.18)",
+      ringBg: "rgba(234,88,12,0.18)",
       svg: (id) => `
         <defs>
+          <filter id="${id}_gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           <linearGradient id="${id}_tw" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#b45309"/><stop offset="50%" stop-color="#ea580c"/><stop offset="100%" stop-color="#7c2d12"/>
+            <stop offset="0%" stop-color="#f97316"/><stop offset="50%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7c2d12"/>
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="39.8" fill="none" stroke="url(#${id}_tw)" stroke-width="3.2"/>
-        <path d="M12 42 C10 22 28 8 50 10 C70 11 86 24 89 44" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
-        <path d="M88 56 C85 78 68 91 46 89 C25 87 11 72 12 52" fill="none" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
-        <path d="M17 30 C10 26 11 18 18 20 C22 23 21 27 17 30 Z" fill="#f97316"/>
-        <path d="M22 76 C14 79 16 87 23 85 C27 82 26 78 22 76 Z" fill="#fb923c"/>
-        <circle cx="29" cy="14" r="2.2" fill="#ef4444"/><circle cx="13" cy="60" r="2" fill="#ef4444"/><circle cx="68" cy="87" r="2.2" fill="#ef4444"/>
-        <g transform="translate(74,20)">
+        <!-- Perfectly circular woven autumn maple ring -->
+        <circle cx="50" cy="50" r="39" fill="none" stroke="#451a03" stroke-width="4.4"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_tw)" stroke-width="2.8" filter="url(#${id}_gl)"/>
+        <circle cx="50" cy="50" r="41.8" fill="none" stroke="rgba(251,146,60,0.45)" stroke-width="1" stroke-dasharray="12 8"/>
+        <!-- Crimson & amber maple leaves along exact circular rim -->
+        ${drawMapleLeaf(19, 27, 1.15, -34, "#ef4444")}
+        ${drawMapleLeaf(23, 76, 1.1, 28, "#f97316")}
+        ${drawMapleLeaf(81, 72, 1.05, -24, "#dc2626")}
+        ${drawMapleLeaf(44, 11.5, 0.85, 12, "#fb923c")}
+        <circle cx="12" cy="53" r="2" fill="#ef4444"/><circle cx="64" cy="87" r="2" fill="#f97316"/><circle cx="88" cy="48" r="1.8" fill="#fbbf24"/>
+        <!-- Little autumn robin perched cleanly on top-right arc -->
+        <g transform="translate(75,21)">
           <path d="M-7 3 C-5 -5 3 -7 9 -4 C12 -2 12 3 8 6 C3 8 -4 7 -7 3 Z" fill="#78716c"/>
           <path d="M-5 2 C-4 -3 2 -4 5 0 C6 4 2 6 -4 5 Z" fill="#fb923c"/>
           <circle cx="-2.5" cy="-2.2" r="1" fill="#0f172a"/>
@@ -441,13 +495,13 @@
       ringBg: "rgba(56,189,248,0.18)",
       svg: (id) => `
         <defs>
-          <filter id="${id}_gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="${id}_gl" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           <linearGradient id="${id}_sn" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#f0f9ff"/><stop offset="50%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#38bdf8"/>
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="40" fill="none" stroke="url(#${id}_sn)" stroke-width="4" filter="url(#${id}_gl)"/>
-        <circle cx="50" cy="50" r="44" fill="none" stroke="#e0f2fe" stroke-width="1.1" stroke-dasharray="2 4" opacity="0.8" class="pt-spin-slow"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_sn)" stroke-width="3.8" filter="url(#${id}_gl)"/>
+        <circle cx="50" cy="50" r="43" fill="none" stroke="#e0f2fe" stroke-width="1.1" stroke-dasharray="2 4" opacity="0.8" class="pt-spin-slow"/>
         <path d="M20 22 L20 29 M16.5 25.5 L23.5 25.5 M18 23.5 L22 27.5 M22 23.5 L18 27.5" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>
         <path d="M80 71 L80 78 M76.5 74.5 L83.5 74.5 M78 72.5 L82 76.5 M82 72.5 L78 76.5" stroke="#e0f2fe" stroke-width="1.1" stroke-linecap="round"/>
         <circle cx="77" cy="20" r="1.8" fill="#fff" class="pt-pulse"/><circle cx="24" cy="80" r="1.6" fill="#bae6fd" class="pt-pulse"/>
@@ -460,23 +514,20 @@
       ringBg: "rgba(251,191,36,0.22)",
       svg: (id) => `
         <defs>
-          <filter id="${id}_gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          <filter id="${id}_gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           <linearGradient id="${id}_an" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#d97706"/>
           </linearGradient>
         </defs>
-        <circle cx="50" cy="50" r="40" fill="none" stroke="url(#${id}_an)" stroke-width="3.2" filter="url(#${id}_gl)"/>
-        <circle cx="50" cy="50" r="44.2" fill="none" stroke="#fde68a" stroke-width="1.1" stroke-dasharray="3 4" class="pt-spin-slow"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#${id}_an)" stroke-width="3.2" filter="url(#${id}_gl)"/>
+        <circle cx="50" cy="50" r="43.2" fill="none" stroke="#fde68a" stroke-width="1.1" stroke-dasharray="3 4" class="pt-spin-slow"/>
         <path d="M41 12 L44.5 4 L50 10 L55.5 4 L59 12 Z" fill="#fbbf24" stroke="#fffbeb" stroke-width="0.8"/>
       `
     }
   };
 
   // =========================================================================
-  // 2. ETHEREAL DISCORD-STYLE PROFILE BANNER & ATMOSPHERIC EFFECTS
-  // (Rendered STRICTLY inside the top banner + ambient background layer BELOW
-  //  avatar z-index, using preserveAspectRatio="xMidYMid slice" — ZERO stretch,
-  //  ZERO collision with avatar or text!)
+  // 2. REFINED DISCORD-STYLE PROFILE BANNERS (FACETED AMBER, REAL OCEAN RAYS, SNOWMAN NIGHT)
   // =========================================================================
   const EFFECTS = {
     none: {
@@ -491,33 +542,36 @@
       label: "Đèn Lồng Hổ Phách",
       dewPrice: "380 💧",
       giftPrice: "89.000₫ / $4.49",
-      bannerBg: "radial-gradient(circle at 78% 18%, rgba(251,146,60,0.42), transparent 58%), radial-gradient(circle at 22% 10%, rgba(251,191,36,0.28), transparent 52%), linear-gradient(160deg,#2b1a14 0%,#1d1519 60%,#111625 100%)",
+      bannerBg: "radial-gradient(circle at 76% 24%, rgba(251,146,60,0.40), transparent 56%), radial-gradient(circle at 35% 15%, rgba(251,191,36,0.24), transparent 52%), linear-gradient(160deg,#2a1912 0%,#1c1418 62%,#111625 100%)",
       cardTint: "#14141d",
       svg: (id) => `
         <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" class="pt-banner-svg">
           <defs>
-            <filter id="${id}_b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4.5"/></filter>
-            <filter id="${id}_s" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.8" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-            <radialGradient id="${id}_bok" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fde68a" stop-opacity="0.72"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+            <filter id="${id}_b" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5.5"/></filter>
+            <radialGradient id="${id}_gl" cx="50%" cy="45%" r="55%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.85"/>
+              <stop offset="45%" stop-color="#f97316" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
             </radialGradient>
           </defs>
-          <!-- Soft bokeh halos -->
-          <circle cx="315" cy="48" r="34" fill="url(#${id}_bok)" opacity="0.55" filter="url(#${id}_b)"/>
-          <circle cx="150" cy="70" r="24" fill="url(#${id}_bok)" opacity="0.3" filter="url(#${id}_b)"/>
-          <!-- Delicate draped lantern wire along upper banner -->
-          <path d="M0 10 Q75 44 155 12 Q245 52 330 14 Q368 32 400 8" fill="none" stroke="rgba(254,240,138,0.45)" stroke-width="1"/>
-          <path d="M55 24 L55 34 M192 26 L192 42 M288 30 L288 46 M362 18 L362 36" stroke="rgba(254,215,170,0.45)" stroke-width="0.9"/>
-          <!-- Glowing translucent amber crystal lanterns -->
-          <g filter="url(#${id}_s)">
-            <polygon points="55,32 61,40 55,49 49,40" fill="#fb923c" stroke="#fef08a" stroke-width="0.8"/>
-            <polygon points="192,40 199,50 192,61 185,50" fill="#f59e0b" stroke="#fffbeb" stroke-width="0.9"/>
-            <polygon points="288,44 294,53 288,63 282,53" fill="#fb923c" stroke="#fef08a" stroke-width="0.8"/>
-            <polygon points="362,34 370,45 362,57 354,45" fill="#fbbf24" stroke="#ffffff" stroke-width="0.9"/>
-          </g>
-          <circle cx="118" cy="24" r="1.4" fill="#fef08a" class="pt-pulse"/>
-          <circle cx="242" cy="22" r="1.6" fill="#fffbeb" class="pt-pulse"/>
-          <circle cx="330" cy="72" r="1.5" fill="#fed7aa" class="pt-float"/>
+          <!-- Soft warm background bokeh orbs -->
+          <circle cx="176" cy="82" r="24" fill="url(#${id}_gl)" opacity="0.45" filter="url(#${id}_b)"/>
+          <circle cx="320" cy="48" r="34" fill="url(#${id}_gl)" opacity="0.58" filter="url(#${id}_b)"/>
+          <circle cx="255" cy="96" r="18" fill="url(#${id}_gl)" opacity="0.32" filter="url(#${id}_b)"/>
+          <!-- Twin delicate draped gold chains -->
+          <path d="M0 10 Q75 40 155 12 Q245 48 330 14 Q368 30 400 8" fill="none" stroke="rgba(254,240,138,0.5)" stroke-width="1"/>
+          <path d="M90 0 Q180 34 275 8 Q340 28 400 14" fill="none" stroke="rgba(253,186,116,0.26)" stroke-width="0.8" stroke-dasharray="2 3"/>
+          <!-- Fine suspension cords -->
+          <path d="M138 18 L138 30 M214 29 L214 40 M292 26 L292 36 M362 18 L362 42" stroke="rgba(254,240,138,0.58)" stroke-width="0.9"/>
+          <!-- 4 sparkling multi-faceted 3D polyhedral amber crystal lanterns -->
+          ${drawFacetedAmber(138, 42, 0.84, `${id}_gl`, false)}
+          ${drawFacetedAmber(214, 54, 1.04, `${id}_gl`, true)}
+          ${drawFacetedAmber(292, 48, 0.90, `${id}_gl`, false)}
+          ${drawFacetedAmber(362, 56, 1.12, `${id}_gl`, true)}
+          <circle cx="102" cy="24" r="1.4" fill="#fef08a" class="pt-pulse"/>
+          <circle cx="252" cy="22" r="1.5" fill="#fffbeb" class="pt-pulse"/>
+          <circle cx="332" cy="88" r="1.6" fill="#fed7aa" class="pt-float"/>
+          <circle cx="176" cy="36" r="1.2" fill="#fde68a" class="pt-pulse"/>
         </svg>
       `
     },
@@ -586,7 +640,6 @@
           <defs>
             <filter id="${id}_ff" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           </defs>
-          <!-- Delicate botanical reeds tucked strictly at far right edge -->
           <path d="M400 120 Q374 86 358 46 M400 94 Q382 68 374 36 M386 120 Q368 96 364 72" fill="none" stroke="#166534" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/>
           <path d="M398 118 Q376 88 363 52" fill="none" stroke="#4ade80" stroke-width="1" stroke-linecap="round" opacity="0.55"/>
           <g filter="url(#${id}_ff)">
@@ -610,11 +663,9 @@
           <defs>
             <filter id="${id}_em" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
           </defs>
-          <!-- Subtle dark twilight pine silhouettes along far right bottom -->
           <polygon points="340,120 356,56 372,120" fill="#0f0e21" opacity="0.88"/>
           <polygon points="366,120 384,42 402,120" fill="#0b0b1a" opacity="0.92"/>
           <polygon points="310,120 324,74 338,120" fill="#15122b" opacity="0.8"/>
-          <!-- Glowing amber sparks drifting gently across twilight sky -->
           <g filter="url(#${id}_em)">
             <ellipse cx="264" cy="48" rx="6" ry="1.8" transform="rotate(-14 264 48)" fill="#fde047" class="pt-float"/>
             <ellipse cx="298" cy="34" rx="4.5" ry="1.4" transform="rotate(-22 298 34)" fill="#fb923c" class="pt-float"/>
@@ -625,7 +676,7 @@
         </svg>
       `
     },
-    // === SEASONAL LIMITED 3-DAY PROFILE EFFECTS ===
+    // === SEASONAL LIMITED 3-DAY PROFILE BANNERS ===
     sakura_breeze: {
       label: "Gió Hoa Anh Đào",
       dewPrice: "450 💧",
@@ -654,43 +705,132 @@
       giftPrice: "109.000₫ / $5.49",
       limitedEvent: "Đêm Trắng & Nhạc Hội Hè",
       eventKey: "summer_ocean",
-      bannerBg: "radial-gradient(circle at 68% 30%, rgba(56,189,248,0.42), transparent 60%), linear-gradient(160deg,#083344 0%,#0c4a6e 52%,#0b192c 100%)",
-      cardTint: "#0c1829",
-      svg: () => `
+      bannerBg: "radial-gradient(ellipse 65% 55% at 62% 0%, rgba(224,242,254,0.52) 0%, rgba(56,189,248,0.34) 36%, rgba(8,47,73,0.92) 78%), linear-gradient(180deg,#083d5e 0%,#072944 56%,#061829 100%)",
+      cardTint: "#081726",
+      svg: (id) => `
         <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" class="pt-banner-svg">
-          <circle cx="272" cy="48" r="56" fill="none" stroke="rgba(186,230,253,0.22)" stroke-width="1.4"/>
-          <circle cx="272" cy="48" r="88" fill="none" stroke="rgba(125,211,252,0.12)" stroke-width="1.1"/>
-          <path d="M294 28 C312 22 330 26 342 36 C326 34 314 38 298 44 L305 35 Z" fill="#082f49" opacity="0.72"/>
-          <circle cx="348" cy="76" r="2.8" fill="#e0f2fe" opacity="0.65" class="pt-float"/>
-          <circle cx="328" cy="58" r="1.8" fill="#bae6fd" opacity="0.6" class="pt-float"/>
-          <circle cx="212" cy="36" r="2" fill="#7dd3fc" opacity="0.5" class="pt-float"/>
+          <defs>
+            <filter id="${id}_rb" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4.5"/></filter>
+            <filter id="${id}_wb" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>
+            <linearGradient id="${id}_ray" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.52"/>
+              <stop offset="45%" stop-color="#7dd3fc" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="${id}_ray2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.62"/>
+              <stop offset="55%" stop-color="#bae6fd" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#0369a1" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="${id}_sun" cx="50%" cy="20%" r="55%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+              <stop offset="38%" stop-color="#bae6fd" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Volumetric underwater god-rays fanning gently downward -->
+          <g filter="url(#${id}_rb)">
+            <polygon points="222,8 256,8 214,120 144,120" fill="url(#${id}_ray)"/>
+            <polygon points="244,6 278,6 276,120 202,120" fill="url(#${id}_ray2)"/>
+            <polygon points="266,8 296,8 344,120 264,120" fill="url(#${id}_ray)"/>
+            <polygon points="282,10 308,10 392,120 330,120" fill="url(#${id}_ray)" opacity="0.65"/>
+            <polygon points="204,10 226,10 156,120 112,120" fill="url(#${id}_ray)" opacity="0.55"/>
+          </g>
+          <!-- Rippling sunlit ocean surface seen from underwater -->
+          <ellipse cx="256" cy="4" rx="74" ry="26" fill="url(#${id}_sun)" filter="url(#${id}_wb)"/>
+          <g filter="url(#${id}_wb)">
+            <path d="M0 14 Q36 6 72 15 Q112 22 152 12 Q196 4 242 14 Q288 22 332 11 Q368 4 400 14 L400 0 L0 0 Z" fill="#062c47" opacity="0.62"/>
+            <path d="M168 8 Q208 2 248 11 Q288 18 328 8 Q352 4 374 10" fill="none" stroke="#e0f2fe" stroke-width="3.2" opacity="0.72"/>
+            <path d="M196 15 Q236 9 278 17 Q306 21 334 15" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.78"/>
+            <path d="M132 21 Q186 15 244 23 Q296 28 356 20" fill="none" stroke="#7dd3fc" stroke-width="1.6" opacity="0.48"/>
+            <path d="M24 22 Q74 16 126 24 M340 24 Q372 18 400 24" fill="none" stroke="#38bdf8" stroke-width="1.4" opacity="0.32"/>
+          </g>
+          <!-- Shimmering caustic highlights right below surface break -->
+          <ellipse cx="252" cy="8" rx="34" ry="7" fill="#ffffff" opacity="0.72" filter="url(#${id}_wb)"/>
+          <ellipse cx="278" cy="15" rx="18" ry="3.5" fill="#e0f2fe" opacity="0.65" filter="url(#${id}_wb)"/>
+          <!-- Tiny drifting underwater motes & rising micro-bubbles caught in sunbeams -->
+          <circle cx="236" cy="58" r="1.4" fill="#e0f2fe" opacity="0.65" class="pt-float"/>
+          <circle cx="268" cy="76" r="1.8" fill="#bae6fd" opacity="0.58" class="pt-float"/>
+          <circle cx="212" cy="84" r="1.1" fill="#ffffff" opacity="0.5" class="pt-pulse"/>
+          <circle cx="298" cy="64" r="1.2" fill="#7dd3fc" opacity="0.55" class="pt-float"/>
+          <circle cx="254" cy="96" r="1" fill="#e0f2fe" opacity="0.48" class="pt-pulse"/>
         </svg>
       `
     },
     deck_halls: {
-      label: "Ánh Nến Đêm Đông",
+      label: "Đêm Tuyết Phủ",
       dewPrice: "450 💧",
       giftPrice: "109.000₫ / $5.49",
       limitedEvent: "Giáng Sinh & Giao Thừa (Đông)",
       eventKey: "winter_christmas",
-      bannerBg: "radial-gradient(circle at 75% 15%, rgba(251,191,36,0.28), transparent 54%), radial-gradient(circle at 25% 10%, rgba(22,163,74,0.22), transparent 52%), linear-gradient(160deg,#1a1f1c 0%,#141a24 58%,#111625 100%)",
-      cardTint: "#121621",
+      bannerBg: "radial-gradient(circle at 74% 18%, rgba(186,230,253,0.28), transparent 56%), linear-gradient(180deg,#0f1f3a 0%,#162b4d 62%,#111625 100%)",
+      cardTint: "#111827",
       svg: (id) => `
         <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" class="pt-banner-svg">
-          <defs><filter id="${id}_gl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.5"/></filter></defs>
-          <path d="M0 8 Q100 22 200 10 Q300 22 400 8" fill="none" stroke="#15803d" stroke-width="5" opacity="0.85"/>
-          <circle cx="140" cy="14" r="2.6" fill="#ef4444"/><circle cx="260" cy="14" r="2.6" fill="#ef4444"/>
-          <circle cx="200" cy="11" r="3" fill="#fbbf24" filter="url(#${id}_gl)"/>
-          <circle cx="316" cy="46" r="2.2" fill="#e0f2fe" opacity="0.75" class="pt-float"/>
-          <circle cx="358" cy="72" r="1.6" fill="#fef08a" opacity="0.8" class="pt-pulse"/>
-          <circle cx="244" cy="54" r="1.5" fill="#bae6fd" opacity="0.7" class="pt-float"/>
+          <defs>
+            <filter id="${id}_gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <linearGradient id="${id}_sn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/><stop offset="65%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#bae6fd"/>
+            </linearGradient>
+          </defs>
+          <!-- Soft winter moonlit snowdrifts tucked gracefully across center-right & right -->
+          <path d="M138 120 Q188 94 252 100 Q320 106 400 88 L400 120 Z" fill="#1e3a5f" opacity="0.55"/>
+          <path d="M172 120 Q232 95 296 102 Q348 106 400 94 L400 120 Z" fill="url(#${id}_sn)" stroke="#94a3b8" stroke-width="0.8"/>
+          <path d="M214 112 Q278 106 346 111" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+          <!-- Cute Snowman with mint-teal beanie & pastel pink scarf (adapted to dark starry night) -->
+          <g transform="translate(242,88)">
+            <!-- Twig arms -->
+            <path d="M-11 -4 L-20 -11 M11 -4 L20 -11" stroke="#92634b" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Plump snow body & head -->
+            <ellipse cx="0" cy="4" rx="13" ry="11.5" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+            <circle cx="0" cy="-12" r="9.2" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+            <!-- Cozy pastel pink scarf -->
+            <rect x="-8.5" y="-5.2" width="17" height="4.8" rx="2.4" fill="#f9a8d4" stroke="#64748b" stroke-width="1"/>
+            <path d="M1.5 -1 L5.5 8.5 L1.2 9.5 L-2.2 0 Z" fill="#f9a8d4" stroke="#64748b" stroke-width="1" stroke-linejoin="round"/>
+            <!-- Mint-teal bobble beanie -->
+            <path d="M-8.5 -16.5 C-7.5 -24.5 7.5 -24.5 8.5 -16.5 Z" fill="#6ee7b7" stroke="#475569" stroke-width="1.1"/>
+            <rect x="-9.6" y="-17.5" width="19.2" height="3.6" rx="1.8" fill="#f8fafc" stroke="#475569" stroke-width="1.1"/>
+            <circle cx="0" cy="-24.8" r="2.6" fill="#ffffff" stroke="#475569" stroke-width="1"/>
+            <!-- Sweet face -->
+            <circle cx="-3" cy="-12" r="1.25" fill="#334155"/><circle cx="3" cy="-12" r="1.25" fill="#334155"/>
+            <polygon points="0,-10.8 5.2,-9.5 0,-8.5" fill="#fb923c"/>
+            <ellipse cx="-5.5" cy="-9.6" rx="1.7" ry="1" fill="#fda4af" opacity="0.85"/>
+            <ellipse cx="5.5" cy="-9.6" rx="1.7" ry="1" fill="#fda4af" opacity="0.85"/>
+          </g>
+          <!-- Cute Pastel-Pink Gift Box with golden ribbon -->
+          <g transform="translate(296,96)">
+            <rect x="-8.5" y="-8" width="17" height="14" rx="2.8" fill="#fbcfe8" stroke="#64748b" stroke-width="1.1"/>
+            <path d="M0 -8 L0 6 M-8.5 -1 L8.5 -1" stroke="#facc15" stroke-width="2.1"/>
+            <path d="M0 -8 C-3.5 -11.5 -5 -8.5 -1 -7.5 M0 -8 C3.5 -11.5 5 -8.5 1 -7.5" fill="none" stroke="#facc15" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+          <!-- Cute Mint-Green Pine Tree topped with glowing golden star -->
+          <g transform="translate(338,84)">
+            <rect x="-3.4" y="8" width="6.8" height="9" rx="1.2" fill="#a87c66" stroke="#475569" stroke-width="1.1"/>
+            <path d="M0 -30 L-13 -11 L-8 -11 L-17 0 L-11 0 L-20 11 L20 11 L11 0 L17 0 L8 -11 L13 -11 Z"
+                  fill="#6ee7b7" stroke="#475569" stroke-width="1.2" stroke-linejoin="round"/>
+            <!-- Snow garlands & glowing pastel baubles -->
+            <path d="M-9 -12 Q0 -8 9 -12 M-14 0 Q0 4.5 14 0" fill="none" stroke="#f8fafc" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+            <circle cx="-5" cy="-5" r="2.2" fill="#f472b6"/><circle cx="7" cy="4.5" r="2.2" fill="#fde047"/>
+            <circle cx="-8" cy="6.5" r="1.8" fill="#7dd3fc"/>
+            <!-- Shining top star -->
+            <polygon points="0,-39 2.2,-33.8 7.8,-33.4 3.6,-29.8 4.8,-24.4 0,-27.4 -4.8,-24.4 -3.6,-29.8 -7.8,-33.4 -2.2,-33.8"
+                     fill="#fde047" stroke="#92400e" stroke-width="0.7" filter="url(#${id}_gl)"/>
+          </g>
+          <!-- Gentle falling night snow across dark winter sky -->
+          <circle cx="148" cy="24" r="1.8" fill="#ffffff" opacity="0.82" class="pt-float"/>
+          <circle cx="196" cy="40" r="1.4" fill="#e0f2fe" opacity="0.75" class="pt-float"/>
+          <circle cx="282" cy="26" r="2" fill="#ffffff" opacity="0.88" class="pt-float"/>
+          <circle cx="372" cy="30" r="1.5" fill="#bae6fd" opacity="0.8" class="pt-float"/>
+          <circle cx="116" cy="54" r="1.3" fill="#e0f2fe" opacity="0.65" class="pt-pulse"/>
+          <circle cx="212" cy="18" r="1.2" fill="#fef08a" opacity="0.75" class="pt-pulse"/>
+          <circle cx="308" cy="52" r="1.3" fill="#ffffff" opacity="0.75" class="pt-float"/>
         </svg>
       `
     }
   };
 
   // =========================================================================
-  // 3. SLEEK DISCORD-STYLE NAMEPLATES (ZERO TEXT OVERLAPPING THE ARTWORK!)
+  // 3. SLEEK DISCORD-STYLE NAMEPLATES
   // =========================================================================
   const NAMEPLATES = {
     none: {
@@ -828,6 +968,7 @@
     return null;
   }
 
+  // Uses expanded -12..112 SVG viewBox with -12% inset so soft Gaussian blurs NEVER clip into square edges!
   function renderAvatar(initials, frameKey, sizePx = 50, rawContent = null, cutoutBg = null) {
     const f = FRAMES[frameKey] || FRAMES.default;
     const id = uid("fr");
@@ -838,7 +979,7 @@
     return `
       <div class="pt-avawrap" style="width:${sizePx}px;height:${sizePx}px;${cutoutStyle}">
         <div class="pt-avacore" style="width:${inner}px;height:${inner}px;font-size:${fontSize}px;background:${f.ringBg}">${display}</div>
-        <svg viewBox="0 0 100 100" class="pt-avaframe" aria-hidden="true">${f.svg(id)}</svg>
+        <svg viewBox="-12 -12 124 124" class="pt-avaframe" aria-hidden="true">${f.svg(id)}</svg>
       </div>
     `;
   }
@@ -946,9 +1087,9 @@
     .pt-card{background:rgba(15,23,42,0.65);border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:14px;position:relative;overflow:hidden}
     .pt-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
     .pt-id{display:flex;align-items:center;gap:10px}
-    .pt-avawrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+    .pt-avawrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;overflow:visible}
     .pt-avacore{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#f8fafc;z-index:1;box-shadow:inset 0 0 12px rgba(0,0,0,0.45)}
-    .pt-avaframe{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+    .pt-avaframe{position:absolute;top:-12%;left:-12%;width:124%;height:124%;pointer-events:none;z-index:2;overflow:visible}
     .pt-nick{font-weight:700;font-size:14px;color:#fff}
     .pt-meta{font-size:11px;color:#94a3b8;margin-top:2px}
     .pt-days{text-align:right}
@@ -984,9 +1125,9 @@
     .pt-ritem.done{background:rgba(74,222,128,0.14);color:#dcfce7;border:1px solid rgba(74,222,128,0.3)}
     .pt-task{display:flex;justify-content:space-between;align-items:center;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,0.04);margin-bottom:7px;font-size:12.5px}
     .pt-task.done{background:rgba(74,222,128,0.12);color:#bbf7d0}
-    /* DISCORD 2-ZONE PROFILE CARD (DEDICATED TOP BANNER + CUTOUT AVATAR — ZERO OVERLAP!) */
+    /* DISCORD 2-ZONE PROFILE CARD */
     .dc-shell{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.13);box-shadow:0 14px 32px rgba(0,0,0,0.45)}
-    .dc-banner{position:relative;height:96px;overflow:hidden}
+    .dc-banner{position:relative;height:98px;overflow:hidden}
     .pt-banner-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
     .dc-body{position:relative;padding:0 15px 15px}
     .dc-ava-row{display:flex;align-items:flex-end;gap:12px;margin-top:-36px;position:relative;z-index:5}
@@ -1012,13 +1153,13 @@
     .dc-statval{font-size:14.5px;font-weight:700;color:#fff;display:flex;align-items:center}
     .dc-statlbl{font-size:10.5px;color:#94a3b8;margin-top:2px;display:block}
     .dc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
-    .dc-item{position:relative;padding:12px 8px 10px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.09);cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;transition:.16s}
+    .dc-item{position:relative;padding:14px 8px 10px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(255,255,255,0.09);cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;transition:.16s}
     .dc-item:hover{border-color:rgba(192,132,252,0.45)}
     .dc-item.on{border-color:#c084fc;background:rgba(192,132,252,0.14)}
     .dc-item.locked{opacity:.72;background:rgba(15,23,42,0.48)}
     .dc-lim{position:absolute;top:6px;left:6px;font-size:9px;font-weight:800;letter-spacing:.4px;padding:2px 6px;border-radius:999px;background:#f8fafc;color:#0f172a;z-index:4}
     .dc-lim.open{background:linear-gradient(90deg,#f472b6,#fbbf24);color:#0f172a}
-    .dc-effprev{position:relative;width:100%;height:56px;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);margin-bottom:6px}
+    .dc-effprev{position:relative;width:100%;height:58px;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);margin-bottom:6px}
     .dc-npprev{position:relative;width:100%;height:36px;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,0.1);margin-bottom:6px;display:flex;align-items:center;padding:0 9px;font-size:11px;font-weight:600;color:#fff}
     .dc-hint{margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(2,6,23,0.52);border:1px dashed rgba(255,255,255,0.14);font-size:11px;color:#cbd5e1;line-height:1.55}
     .dc-hint code{background:rgba(255,255,255,0.08);padding:1px 5px;border-radius:5px;color:#7dd3fc}
@@ -1099,7 +1240,7 @@
             <div class="dc-item ${previewFrameKey === k ? "on" : ""} ${lim.locked ? "locked" : ""}" data-pframe="${k}">
               ${badgeHTML}
               ${renderAvatar(uInitials, k, 60)}
-              <div style="font-size:11.5px;font-weight:700;color:#f8fafc;margin-top:4px">${esc(f.label)}</div>
+              <div style="font-size:11.5px;font-weight:700;color:#f8fafc;margin-top:6px">${esc(f.label)}</div>
               <div style="font-size:10px;color:${owned ? "#4ade80" : (lim.locked ? "#94a3b8" : "#7dd3fc")};margin-top:2px">${esc(statusTag)}</div>
               ${giftLine}
             </div>`;
@@ -1162,7 +1303,6 @@
 
     return `
       <div class="dc-shell" style="background:${curEff.cardTint || "#111625"}">
-        <!-- Dedicated top Banner Zone: effects stay cleanly inside banner, NEVER colliding with avatar -->
         <div class="dc-banner" style="background:${curEff.bannerBg}">
           ${curEff.svg(uid("efp"))}
         </div>
